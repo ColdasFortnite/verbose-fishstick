@@ -1,0 +1,17 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  elf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          ZIP=$(find . -iname '*source*' -type f | head -n1)
+          [ -z "$ZIP" ] && ZIP=$(find . -iname '*.zip' -type f | head -n1)
+          if [ -z "$ZIP" ]; then echo "No zip found. Files here:"; ls -R; exit 1; fi
+          echo "Using $ZIP"
+          unzip -j -o "$ZIP" -x '*/build.yml' -d src
+          ls src
+      - run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18
+      - run: |
+          wget -O sdk.zip https://
